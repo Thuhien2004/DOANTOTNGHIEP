@@ -1,0 +1,41 @@
+# Môi trường và cache
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Bí mật: không bao giờ commit
+.env
+
+# Dữ liệu và mô hình: không đưa lên Git (quy tắc R5)
+models/
+data/
+results/
+*.safetensors
+*.pkl
+*.sqlite
+*.npy
+
+# Frontend
+frontend/frontend/node_modules/
+frontend/frontend/dist/
+
+# Tệp cá nhân, tài liệu, bản sao lưu: không đưa lên Git
+.claude/
+.vscode/
+*.bak
+*.zip
+*.doc
+*.docx
+~$*
+backup_truoc_google/
+frontend/frontend_backup_truoc_giao_dien/
+bao_cao_hinh/
+lưu_trữ_ảnh_KQ/
+
+# Bộ dữ liệu của bên thứ ba (giấy phép riêng)
+vifactcheck_data/
+
+# Ban video trung voi frontend/public/video
+video/*.mp4

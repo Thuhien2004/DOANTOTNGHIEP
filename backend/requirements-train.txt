@@ -1,0 +1,7 @@
+# Thư viện huấn luyện lại mô hình (mục 5.4.4). Không cần cho ứng dụng web.
+-r requirements.txt
+
+datasets==5.1.0
+dill==0.4.1
+multiprocess==0.70.19
+pyarrow==26.0.1

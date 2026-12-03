@@ -1,0 +1,12 @@
+{
+  "phien_ban": 1,
+  "mau": [
+    {"ma": "TV01", "loai": "tin giả", "muc": "Trung bình", "noi_dung": "Kiểm chứng với nguồn chính thống trước khi chia sẻ."},
+    {"ma": "TV02", "loai": "tin giả", "muc": "Cao", "noi_dung": "Không chia sẻ; đối chiếu nguồn chính thống; nhắc người đã nhận tin kiểm chứng lại."},
+    {"ma": "TV03", "loai": "nội dung độc hại", "muc": "Trung bình", "noi_dung": "Cân nhắc cách diễn đạt; tránh phản hồi bằng ngôn từ tương tự."},
+    {"ma": "TV04", "loai": "nội dung độc hại", "muc": "Cao", "noi_dung": "Không chia sẻ lại hoặc phản ứng thù địch; có thể báo cho nền tảng nơi nội dung được đăng."},
+    {"ma": "TV05", "loai": "không phát hiện", "muc": "Thấp", "noi_dung": "Chưa thấy dấu hiệu đáng kể; vẫn nên kiểm chứng nếu thông tin quan trọng."},
+    {"ma": "TV06", "loai": "lưu ý", "muc": "chưa đầy đủ", "noi_dung": "Một phần chưa đánh giá được: {phan_thieu}. Không kết luận văn bản an toàn."},
+    {"ma": "TV07", "loai": "chưa thể đánh giá", "muc": "không có", "noi_dung": "Chưa đủ căn cứ để đánh giá; thử lại sau hoặc tự kiểm chứng."}
+  ]
+}

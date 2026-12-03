@@ -1,0 +1,7 @@
+# Cấu hình chung cho backend và ai_service (chạy: ruff check backend ai_service)
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv", "code", "muc_4_7_4_8_code", "backup_truoc_google"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "W", "UP"]

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Kiểm Tra Tin - video hướng dẫn</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}svg{display:block;width:1280px;height:720px;font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif}</style></head>
+<body><svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"></svg>
+<script>
+// Hoạt hình 2D điều khiển hoàn toàn bằng thời gian: window.draw(t) vẽ đúng khung hình tại giây t (0 đến 60). Dùng để quay từng khung.
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('s');
+const C = {p: '#4f46c8', pd: '#3d35a8', pl: '#eeedfd', bg: '#f6f5fb', tx: '#1f2033', mut: '#6b6c80', bd: '#e2e0ee', g: '#0f6e56', gl: '#e0f5ea', gb: '#a9dcc3',
+           r: '#b3261e', rl: '#fbe0dd', rb: '#efb0aa', a: '#a3690a', al: '#fdf1d6', ab: '#ecd08f', y: '#ffe9a8', w: '#ffffff'};
+function E(tag, at = {}, par = svg, txt) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; par.appendChild(e); return e; }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (t, a, d) => clamp((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const G = (par = svg, at = {}) => E('g', at, par);
+const T = (par, x, y, str, size = 24, weight = 600, fill = C.tx, anchor = 'middle') => E('text', {x, y, 'font-size': size, 'font-weight': weight, fill, 'text-anchor': anchor}, par, str);
+const R = (par, x, y, w, h, rx, fill, stroke, sw = 2) => E('rect', {x, y, width: w, height: h, rx, fill, stroke: stroke || 'none', 'stroke-width': sw}, par);
+const pos = (g, x, y, s = 1, r = 0) => g.setAttribute('transform', `translate(${x} ${y}) rotate(${r}) scale(${s})`);
+const op = (g, v) => g.setAttribute('opacity', clamp(v));
+const vis = (t, a, b, f = .45) => clamp((t - a) / f) * clamp((b - t) / f);
+function pill(par, w, h, fill, stroke, txt, size, col) { const g = G(par); R(g, -w / 2, -h / 2, w, h, h / 2, fill, stroke, 2.5); T(g, 0, size * .36, txt, size, 700, col); return g; }
+
+// ---------- nền ----------
+const defs = E('defs');
+let gr = E('linearGradient', {id: 'bg', x1: 0, y1: 0, x2: 1, y2: 1}, defs); E('stop', {offset: 0, 'stop-color': '#f6f5fb'}, gr); E('stop', {offset: 1, 'stop-color': '#e6e3fb'}, gr);
+gr = E('linearGradient', {id: 'gs', x1: 0, y1: 0, x2: 1, y2: 1}, defs); E('stop', {offset: 0, 'stop-color': '#7a70f5'}, gr); E('stop', {offset: .55, 'stop-color': '#4f46c8'}, gr); E('stop', {offset: 1, 'stop-color': '#352d99'}, gr);
+const fl = E('filter', {id: 'sh', x: '-20%', y: '-20%', width: '140%', height: '150%'}, defs); E('feDropShadow', {dx: 0, dy: 10, stdDeviation: 14, 'flood-color': '#3d35a8', 'flood-opacity': .2}, fl);
+R(svg, 0, 0, 1280, 720, 0, 'url(#bg)');
+const decor = [[160, 140, 90], [1120, 110, 120], [1180, 600, 80], [90, 620, 70], [640, 50, 50]].map(([x, y, r], i) => ({e: E('circle', {cx: x, cy: y, r, fill: C.p, opacity: .06}), x, y, i}));
+
+// ---------- linh vật: chú khiên ----------
+function Mascot(par) {
+  const g = G(par), inner = G(g, {transform: 'translate(-256 -258)'});
+  E('ellipse', {cx: 256, cy: 446, rx: 96, ry: 14, fill: 'rgba(31,32,51,.12)'}, inner);
+  const armL = E('path', {d: 'M134 250 Q86 290 112 342', stroke: C.pd, 'stroke-width': 22, fill: 'none', 'stroke-linecap': 'round'}, inner);
+  const shield = 'M256 92 L388 138 V246 C388 330 332 394 256 424 C180 394 124 330 124 246 V138 Z';
+  E('path', {d: shield, fill: 'url(#gs)'}, inner);
+  E('path', {d: shield, fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 6, transform: 'translate(256 258) scale(.86) translate(-256 -258)'}, inner);
+  const eyes = [218, 294].map(x => { const e = G(inner); E('circle', {cx: x, cy: 196, r: 25, fill: '#fff'}, e); const p = E('circle', {cx: x, cy: 196, r: 11, fill: C.tx}, e); return {e, p, x}; });
+  const mouth = E('path', {d: 'M226 246 Q256 276 286 246', stroke: '#fff', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round'}, inner);
+  E('path', {d: 'M208 330 L244 364 L310 292', stroke: '#fff', 'stroke-width': 22, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, inner);
+  const mag = G(inner); // tay phải cầm kính lúp
+  E('path', {d: 'M382 262 Q432 286 448 316', stroke: C.pd, 'stroke-width': 22, fill: 'none', 'stroke-linecap': 'round'}, mag);
+  const lens = G(mag, {transform: 'translate(452 318)'});
+  E('line', {x1: 28, y1: 28, x2: 66, y2: 70, stroke: C.pd, 'stroke-width': 16, 'stroke-linecap': 'round'}, lens);
+  E('circle', {r: 42, fill: 'rgba(255,255,255,.6)', stroke: C.pd, 'stroke-width': 12}, lens);
+  E('path', {d: 'M-22 -14 A26 26 0 0 1 -4 -30', stroke: '#fff', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round'}, lens);
+  const wave = G(inner); // tay phải vẫy
+  const waveArm = G(wave, {transform: 'translate(382 262)'});
+  E('path', {d: 'M0 0 Q58 -34 70 -96', stroke: C.pd, 'stroke-width': 22, fill: 'none', 'stroke-linecap': 'round'}, waveArm);
+  E('circle', {cx: 70, cy: -98, r: 17, fill: C.pd}, waveArm);
+  E('circle', {cx: 112, cy: 342, r: 16, fill: C.pd}, inner);
+  return {g, set(o) {
+    const {x = 0, y = 0, s = 1, bob = 0, look = [0, 0], mood = 'smile', arm = 'mag', t = 0, flip = 1} = o;
+    pos(g, x, y + Math.sin(t * 3 + bob) * 5, s); g.firstChild.setAttribute('transform', `translate(-256 -258)`);
+    if (flip < 0) g.setAttribute('transform', `translate(${x} ${y + Math.sin(t * 3 + bob) * 5}) scale(${-s} ${s})`);
+    const blink = (t % 3.3) > 3.2 ? .12 : 1;
+    eyes.forEach(e => { e.p.setAttribute('cx', e.x + look[0] * 8); e.p.setAttribute('cy', 196 + look[1] * 8); e.e.setAttribute('transform', `translate(0 ${196 * (1 - blink)}) scale(1 ${blink})`); });
+    mouth.setAttribute('d', mood === 'o' ? 'M224 244 Q256 300 288 244 Z' : mood === 'flat' ? 'M236 256 H276' : 'M226 246 Q256 276 286 246');
+    mouth.setAttribute('fill', mood === 'o' ? '#fff' : 'none');
+    op(mag, arm === 'mag' ? 1 : 0); op(wave, arm === 'wave' ? 1 : 0);
+    waveArm.setAttribute('transform', `translate(382 262) rotate(${Math.sin(t * 8) * 14})`);
+    lens.setAttribute('transform', `translate(452 318) rotate(${Math.sin(t * 2) * 5})`);
+  }};
+}
+
+// ---------- biểu tượng ----------
+function iconFile(par, kind) {
+  const g = G(par);
+  R(g, -28, -36, 56, 72, 8, '#fff', C.bd, 3);
+  if (kind === 'img') { E('polygon', {points: '-22,24 -6,2 6,16 14,6 24,24', fill: '#7bc8a4'}, g); E('circle', {cx: 12, cy: -14, r: 7, fill: '#ffcf5a'}, g); }
+  else { R(g, -28, 14, 56, 22, 6, kind === 'pdf' ? C.r : '#2b6cd9'); T(g, 0, 31, kind === 'pdf' ? 'PDF' : 'DOC', 15, 800, '#fff'); R(g, -18, -24, 36, 5, 2, C.bd); R(g, -18, -12, 28, 5, 2, C.bd); R(g, -18, 0, 36, 5, 2, C.bd); }
+  return g;
+}
+function iconLink(par, col = C.p) { const g = G(par); E('rect', {x: -32, y: -12, width: 36, height: 24, rx: 12, fill: 'none', stroke: col, 'stroke-width': 7, transform: 'rotate(-35)'}, g); E('rect', {x: -4, y: -12, width: 36, height: 24, rx: 12, fill: 'none', stroke: col, 'stroke-width': 7, transform: 'rotate(-35)'}, g); return g; }
+function iconClock(par, col = C.p) { const g = G(par); E('circle', {r: 30, fill: '#fff', stroke: col, 'stroke-width': 7}, g); E('path', {d: 'M0 -16 V0 L12 8', stroke: col, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g); return g; }
+function iconShare(par, col = C.p) { const g = G(par); E('path', {d: 'M-18 0 L18 -20 M-18 0 L18 20', stroke: col, 'stroke-width': 5}, g); [[-18, 0], [18, -20], [18, 20]].forEach(([x, y]) => E('circle', {cx: x, cy: y, r: 10, fill: col}, g)); return g; }
+function iconFlag(par, col = C.r) { const g = G(par); E('line', {x1: -14, y1: -32, x2: -14, y2: 34, stroke: C.tx, 'stroke-width': 6, 'stroke-linecap': 'round'}, g); E('polygon', {points: '-14,-30 28,-18 -14,-4', fill: col}, g); return g; }
+function iconLock(par) { const g = G(par); R(g, -14, -2, 28, 24, 6, C.a); E('path', {d: 'M-8 -2 V-10 A8 8 0 0 1 8 -10 V-2', stroke: C.a, 'stroke-width': 5, fill: 'none'}, g); return g; }
+function iconBuilding(par) { const g = G(par); E('polygon', {points: '-44,-8 0,-44 44,-8', fill: C.pd}, g); R(g, -34, -8, 68, 52, 4, C.p); R(g, -8, 14, 16, 30, 3, '#fff'); [-24, 14].forEach(x => R(g, x, 2, 12, 12, 2, '#fff')); E('line', {x1: 0, y1: -44, x2: 0, y2: -62, stroke: C.tx, 'stroke-width': 4}, g); E('polygon', {points: '0,-62 18,-56 0,-50', fill: C.r}, g); return g; }
+function iconPaper(par) { const g = G(par); R(g, -36, -32, 72, 64, 8, '#fff', C.p, 4); R(g, -26, -22, 28, 18, 3, C.pl); [-22, -12, 0, 10].forEach((y, i) => R(g, i ? -26 : 8, i ? y + 6 : -22 + (i ? 0 : 0), i ? 52 : 18, 5, 2, C.bd)); return g; }
+function iconBulb(par) { const g = G(par); E('circle', {cy: -6, r: 28, fill: '#ffd54a', stroke: C.a, 'stroke-width': 4}, g); R(g, -13, 20, 26, 14, 4, C.a); [-50, -90, -130].forEach(a => E('line', {x1: Math.cos(a * Math.PI / 180) * 40, y1: -6 + Math.sin(a * Math.PI / 180) * 40, x2: Math.cos(a * Math.PI / 180) * 54, y2: -6 + Math.sin(a * Math.PI / 180) * 54, stroke: '#ffd54a', 'stroke-width': 5, 'stroke-linecap': 'round'}, g)); return g; }
+function iconUser(par, r = 40) { const g = G(par); E('circle', {r, fill: C.p}, g); E('circle', {cy: -r * .18, r: r * .34, fill: '#fff'}, g); E('path', {d: `M${-r * .62} ${r * .72} Q0 ${-r * .1} ${r * .62} ${r * .72}`, fill: '#fff'}, g); return g; }
+function appIcon(par, size = 80) { const g = G(par); R(g, -size / 2, -size / 2, size, size, size * .22, 'url(#gs)'); const s = size / 330; E('path', {d: 'M0 -135 L86 -105 V-35 C86 20 50 62 0 80 C-50 62 -86 20 -86 -35 V-105 Z', fill: '#fff', transform: `scale(${s * 1.05})`}, g); E('path', {d: 'M-34 -20 L-8 6 L40 -48', stroke: C.p, 'stroke-width': 18, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: `scale(${s * 1.05})`}, g); return g; }
+function lupe(par) { const g = G(par); E('line', {x1: 20, y1: 20, x2: 52, y2: 56, stroke: C.pd, 'stroke-width': 12, 'stroke-linecap': 'round'}, g); E('circle', {r: 32, fill: 'rgba(255,255,255,.55)', stroke: C.p, 'stroke-width': 9}, g); return g; }
+function cursor(par) { const g = G(par); E('polygon', {points: '0,0 0,34 9,26 15,40 22,37 16,24 28,24', fill: '#fff', stroke: C.tx, 'stroke-width': 3, 'stroke-linejoin': 'round'}, g); return g; }
+
+// ---------- tiêu đề, phụ đề ----------
+const head = G(svg), headT = T(head, 80, 96, '', 42, 800, C.p, 'start'), headU = R(head, 80, 112, 80, 7, 3.5, C.p);
+const HEADS = [[5, 15.8, 'Nhập tin cần kiểm tra'], [15.8, 25, 'Xem mức rủi ro'], [25, 35, 'Kiểm tra từng câu'], [35, 42, 'Có nguồn chính thức'], [42, 47, 'Lời khuyên cho bạn'], [47, 55, 'Tài khoản của bạn'], [55, 60.5, 'Dùng như ứng dụng']];
+const subBar = G(svg), subBg = R(subBar, 90, 636, 1100, 74, 20, 'rgba(31,32,51,.86)'), subT1 = T(subBar, 640, 668, '', 26, 600, '#fff'), subT2 = T(subBar, 640, 700, '', 26, 600, '#fff');
+const SUBS = [[0, 5, ['Nhận được tin lạ, không biết thật hay giả?', 'Kiểm Tra Tin sẽ giúp bạn.']],
+  [5, 15, ['Dán văn bản, hoặc dán đường dẫn bài viết, hoặc tải lên ảnh chụp', 'màn hình, tệp PDF, tệp Word. Hệ thống tự lấy chữ giúp bạn.']],
+  [15, 25, ['Chỉ sau vài giây, bạn thấy mức rủi ro: Thấp, Trung bình hay Cao,', 'và đó là tin giả hay nội dung độc hại.']],
+  [25, 35, ['Đoạn đáng ngờ được tô vàng. Mỗi câu được kiểm tra riêng:', 'nghi vấn, khớp nguồn, hay chưa có nguồn đối chiếu.']],
+  [35, 42, ['Mỗi câu kèm đường dẫn tới nguồn chính thống.', 'Tin về trường còn được đối chiếu với thông báo của nhà trường.']],
+  [42, 47, ['Bạn còn nhận được lời khuyên nên làm gì tiếp theo.']],
+  [47, 55, ['Đăng nhập để xem lại lịch sử, chia sẻ kết quả bằng liên kết,', 'hoặc báo kết quả sai để hệ thống ngày càng tốt hơn.']],
+  [55, 60.5, ['Thêm vào màn hình chính để dùng như một ứng dụng.', 'Kiểm tra trước, chia sẻ sau.']]];
+
+// ---------- cảnh 1: giới thiệu (0 - 5 giây) ----------
+const s1 = G(svg), phone = G(s1);
+R(phone, -125, -215, 250, 430, 36, '#fff', C.tx, 6); R(phone, -112, -196, 224, 392, 24, C.bg); R(phone, -34, -206, 68, 8, 4, C.tx);
+const bub = [-130, -48, 34, 116].map((y, i) => { const b = G(phone); R(b, -95, -28, 190, 56, 16, '#fff', C.bd, 2); R(b, -78, -14, 120, 8, 4, C.bd); R(b, -78, 2, 90, 8, 4, C.bd); if (i % 2 === 0) { E('circle', {cx: 76, cy: 0, r: 15, fill: C.r}, b); T(b, 76, 7, '!', 20, 800, '#fff'); } return {b, y, at: .4 + i * .6}; });
+const qs = [[110, -250], [-175, -150], [165, 120], [-150, 190]].map(([x, y], i) => { const q = G(s1); E('circle', {r: 32, fill: C.pl, stroke: C.p, 'stroke-width': 4}, q); T(q, 0, 14, '?', 40, 800, C.p); return {q, x, y, at: 1 + i * .5}; });
+const m1 = Mascot(s1), title = T(s1, 900, 210, 'Kiểm Tra Tin', 84, 800, C.p), tag1 = T(s1, 900, 262, 'Kiểm tra trước, chia sẻ sau', 28, 600, C.mut);
+
+// ---------- cảnh 2: nhập liệu (5 - 17 giây) ----------
+const s2 = G(svg), win = G(s2);
+R(win, -440, -230, 880, 460, 22, '#fff', C.bd, 2).setAttribute('filter', 'url(#sh)');
+R(win, -440, -230, 880, 46, 22, C.pl); R(win, -440, -206, 880, 22, 0, C.pl); [-412, -388, -364].forEach((x, i) => E('circle', {cx: x, cy: -207, r: 7, fill: [C.rb, C.ab, C.gb][i]}, win));
+T(win, -420, -156, 'Kiểm tra văn bản', 26, 800, C.tx, 'start');
+const chips = [['Văn bản', -340], ['Đường dẫn', -170], ['Ảnh', 0], ['PDF', 170], ['Word', 340]].map(([n, x], i) => { const c = pill(win, 150, 42, C.pl, C.p, n, 20, C.pd); return {c, x, y: -100, at: 6 + i * .6}; });
+R(win, -410, -60, 820, 215, 14, '#fff', '#cfcde0', 2);
+const lines = [T(win, -386, -18, '', 22, 400, C.tx, 'start'), T(win, -386, 28, '', 22, 400, '#2b6cd9', 'start'), T(win, -386, 74, '', 22, 400, C.tx, 'start')];
+const TXT = ['Nhà trường thông báo gia hạn nộp học phí học kỳ 1 năm học 2026-2027.', 'https://tin-tuc.example.vn/thong-bao-nghi-hoc', 'Sinh viên được nghỉ học ngày 24/11/2026 nhân Ngày Văn hóa Việt Nam.'];
+const ocr = pill(win, 250, 38, C.al, C.ab, 'Hệ thống tự lấy chữ', 18, C.a);
+const files = [['pdf', -200], ['img', 0], ['doc', 200]].map(([k, x], i) => ({g: iconFile(s2, k), x: 640 + x, at: 9.6 + i * .7}));
+const btn = G(win); R(btn, -80, -26, 160, 52, 14, C.p); T(btn, 0, 8, 'Kiểm tra', 22, 700, '#fff');
+const m2 = Mascot(s2);
+
+// ---------- cảnh 3: kết quả, đồng hồ rủi ro (16.5 - 25 giây) ----------
+const s3 = G(svg), gauge = G(s3);
+const arc = (a1, a2, r) => { const f = a => [Math.cos(a * Math.PI / 180) * r, -Math.sin(a * Math.PI / 180) * r]; const [x1, y1] = f(a1), [x2, y2] = f(a2); return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`; };
+[[180, 122, '#79c9a1'], [118, 62, '#f2c14e'], [58, 0, '#e5645c']].forEach(([a, b, col]) => E('path', {d: arc(a, b, 170), stroke: col, 'stroke-width': 40, fill: 'none', 'stroke-linecap': 'butt'}, gauge));
+T(gauge, -170, 50, 'Thấp', 24, 700, C.g); T(gauge, 0, -206, 'Trung bình', 24, 700, C.a); T(gauge, 170, 50, 'Cao', 24, 700, C.r);
+const needle = G(gauge); E('path', {d: 'M-8 0 L0 -148 L8 0 Z', fill: C.tx}, needle); E('circle', {r: 18, fill: C.tx}, gauge);
+const p3a = pill(s3, 170, 52, C.rl, C.rb, 'Mức: CAO', 26, C.r), p3b = pill(s3, 200, 52, C.pl, C.bd, 'Tin giả', 26, C.pd), p3c = pill(s3, 290, 52, '#fff', C.bd, 'Nội dung độc hại', 24, C.mut);
+const cur = cursor(s2), m3 = Mascot(s3);
+
+// ---------- cảnh 4: từng câu (25 - 35 giây) ----------
+const s4 = G(svg), card = G(s4);
+R(card, -560, -190, 1120, 400, 24, '#fff', C.bd, 2).setAttribute('filter', 'url(#sh)');
+const SENT = ['Nhà trường thông báo gia hạn nộp học phí học kỳ 1.', 'Sinh viên được nghỉ học ngày 24/11 nhân Ngày Văn hóa Việt Nam.', 'Nhà trường miễn học phí, chỉ cần chuyển 300.000 đồng phí hồ sơ.', 'Toàn bộ sinh viên nghỉ cả tuần từ 23/11 đến 29/11 do dịch bệnh.'];
+const ys = [-112, -36, 40, 116];
+const hl = ys.map((y, i) => R(card, -528, y - 30, 860, 46, 10, C.y)), sentT = SENT.map((s, i) => T(card, -510, ys[i] + 3, s, 24, 600, C.tx, 'start'));
+const tags = ys.map((y, i) => { const g = i < 2 ? pill(card, 200, 44, C.gl, C.gb, 'Khớp nguồn', 20, C.g) : pill(card, 200, 44, C.rl, C.rb, 'Nghi vấn', 20, C.r); return {g, y, at: [26.9, 28.3, 29.9, 31.5][i]}; });
+const lp = lupe(s4), m4 = Mascot(s4);
+
+// ---------- cảnh 5: nguồn đối chiếu (35 - 42 giây) ----------
+const S5T = [['Nhà trường thông báo gia hạn', 'nộp học phí học kỳ 1.'], ['Sinh viên được nghỉ học ngày 24/11', 'nhân Ngày Văn hóa Việt Nam.'], ['Nhà trường miễn học phí, chỉ cần', 'chuyển 300.000 đồng phí hồ sơ.']];
+const s5 = G(svg), rows = [-120, 0, 120].map((y, i) => {
+  const g = G(s5); R(g, -580, y - 46, 560, 92, 20, '#fff', C.bd, 2).setAttribute('filter', 'url(#sh)'); S5T[i].forEach((l, k) => T(g, -560, y - 8 + k * 30, l, 21, 600, C.tx, 'start'));
+  const tg = i < 2 ? pill(g, 140, 32, C.gl, C.gb, 'Khớp nguồn', 16, C.g) : pill(g, 140, 32, C.rl, C.rb, 'Nghi vấn', 16, C.r); pos(tg, -100, y, 1);
+  const line = E('line', {x1: -20, y1: y, x2: 150, y2: y, stroke: i < 2 ? C.p : C.bd, 'stroke-width': 5, 'stroke-dasharray': '10 10', 'stroke-linecap': 'round'}, g);
+  const ic = G(g); if (i === 0) iconBuilding(ic); else if (i === 1) iconPaper(ic); else { E('circle', {r: 34, fill: '#fff', stroke: C.bd, 'stroke-width': 5}, ic); T(ic, 0, 14, '?', 40, 800, C.mut); }
+  pos(ic, 210, y + 8, 1);
+  T(g, 290, y - 6, ['Thông báo của nhà trường', 'Báo chính thống', 'Chưa có nguồn xác nhận'][i], 24, 700, i < 2 ? C.pd : C.mut, 'start');
+  T(g, 290, y + 26, ['tnut.edu.vn', 'ví dụ: VnExpress', 'không suy ra đúng hay sai'][i], 19, 400, C.mut, 'start');
+  return {g, y, line, ic, at: 36 + i * .9};
+});
+const banner = pill(s5, 380, 58, C.al, C.ab, 'Chỉ khớp một phần', 28, C.a);
+
+// ---------- cảnh 6: lời khuyên (42 - 47 giây) ----------
+const s6 = G(svg), adv = G(s6);
+R(adv, -380, -150, 760, 300, 28, '#fff', C.bd, 2).setAttribute('filter', 'url(#sh)'); const bulb = iconBulb(adv); pos(bulb, -300, -86, 1.3); T(adv, -230, -78, 'Lời khuyên', 40, 800, C.tx, 'start');
+const ADV = ['Không chia sẻ tin này.', 'Đối chiếu với nguồn chính thống.', 'Nhắc người gửi kiểm chứng lại.'];
+const advL = ADV.map((s, i) => { const g = G(adv); E('circle', {cx: -300, cy: -10 + i * 62, r: 18, fill: C.gl, stroke: C.gb, 'stroke-width': 3}, g); E('path', {d: `M-309 ${-9 + i * 62} L-302 ${-2 + i * 62} L-290 ${-18 + i * 62}`, stroke: C.g, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g); T(g, -262, -2 + i * 62, s, 28, 600, C.tx, 'start'); return {g, at: 43.2 + i * .8}; });
+const m6 = Mascot(s6);
+
+// ---------- cảnh 7: tài khoản (47 - 55 giây) ----------
+const s7 = G(svg), av = G(s7); iconUser(av, 62); T(av, 0, 104, 'Đăng nhập', 28, 800, C.pd);
+const feats = [[-340, 'Lịch sử', 'Xem lại mọi lần kiểm tra', iconClock], [0, 'Chia sẻ', 'Gửi liên kết, có thể ẩn văn bản gốc', iconShare], [340, 'Báo kết quả sai', 'Giúp hệ thống ngày càng tốt hơn', iconFlag]].map(([x, t1, t2, ic], i) => {
+  const g = G(s7); R(g, -150, -95, 300, 190, 24, '#fff', C.bd, 2).setAttribute('filter', 'url(#sh)'); const i1 = ic(g); pos(i1, 0, -38, 1.15); T(g, 0, 28, t1, 28, 800, C.tx);
+  const w = t2.length > 28 ? [t2.slice(0, t2.lastIndexOf(' ', 26)), t2.slice(t2.lastIndexOf(' ', 26) + 1)] : [t2]; w.forEach((l, k) => T(g, 0, 60 + k * 24, l, 19, 400, C.mut)); if (i === 1) { const lk = iconLock(g); pos(lk, 62, -14, .8); }
+  const ln = E('path', {d: `M0 -110 C0 -140 ${-x * .0} -150 0 -150`, stroke: 'none', fill: 'none'}, s7);
+  return {g, x, y: 470, at: 48.6 + i * 1.5};
+});
+
+// ---------- cảnh 8: cài lên màn hình chính (55 - 60 giây) ----------
+const s8 = G(svg), ph8 = G(s8);
+R(ph8, -150, -250, 300, 500, 40, '#fff', C.tx, 6); R(ph8, -136, -228, 272, 456, 28, '#dedbf6');
+const grid = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const x = -86 + c * 86, y = -150 + r * 100; if (r === 1 && c === 1) { E('rect', {x: x - 31, y: y - 31, width: 62, height: 62, rx: 16, fill: 'none', stroke: C.p, 'stroke-width': 3, 'stroke-dasharray': '7 6'}, ph8); } else R(ph8, x - 31, y - 31, 62, 62, 16, ['#bdb8ee', '#cfcbf3', '#aaa5e6'][(r + c) % 3]); }
+const fall = G(s8); appIcon(fall, 62); const lab = T(ph8, 0, -1, 'Kiểm Tra Tin', 13, 700, C.pd);
+const m8 = Mascot(s8), end1 = T(s8, 930, 190, 'Kiểm tra trước,', 56, 800, C.p), end2 = T(s8, 930, 258, 'chia sẻ sau.', 56, 800, C.p), end3 = T(s8, 930, 614, 'Kết quả chỉ để tham khảo.', 22, 600, C.mut);
+
+// ---------- vẽ khung hình tại giây t ----------
+window.draw = function (t) {
+  decor.forEach(d => { d.e.setAttribute('cx', d.x + Math.sin(t * .5 + d.i) * 24); d.e.setAttribute('cy', d.y + Math.cos(t * .4 + d.i * 2) * 18); });
+  // tiêu đề góc trái
+  const h = HEADS.find(([a, b]) => t >= a && t < b);
+  if (h) { headT.textContent = h[2]; const k = vis(t, h[0] + .1, h[1], .5); op(head, k); pos(head, (1 - eo(P(t, h[0] + .1, .5))) * -40, 0); headU.setAttribute('width', 40 + h[2].length * 10 * eo(P(t, h[0] + .2, .8))); } else op(head, 0);
+  // phụ đề
+  const sb = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sb) { subT1.textContent = sb[2][0]; subT2.textContent = sb[2][1] || ''; op(subBar, vis(t, sb[0], sb[1], .3)); const two = sb[2].length > 1; subBg.setAttribute('y', two ? 636 : 654); subBg.setAttribute('height', two ? 74 : 46); subT1.setAttribute('y', two ? 668 : 686); } else op(subBar, 0);
+
+  // cảnh 1
+  const a1 = vis(t, -1, 5.2, .5); op(s1, a1);
+  pos(phone, lerp(640, 280, eio(P(t, 0, .6))) - (t > 4.6 ? eio(P(t, 4.6, .6)) * 500 : 0), 400, 1 + (t > 4.6 ? 0 : 0));
+  bub.forEach(b => { const k = eb(P(t, b.at, .45)); pos(b.b, 0, b.y, k); op(b.b, P(t, b.at, .2)); });
+  qs.forEach(q => { const k = eb(P(t, q.at, .5)); pos(q.q, 280 + q.x + Math.sin(t * 2 + q.at) * 4, 400 + q.y + Math.sin(t * 2.4 + q.at) * 8, k); op(q.q, P(t, q.at, .2) * (t > 4.6 ? 1 - P(t, 4.6, .5) : 1)); });
+  m1.set({x: lerp(1500, 930, eo(P(t, 2.1, 1.1))), y: 440, s: .95, t, mood: t > 3.4 ? 'smile' : 'o', look: [-.8, 0], arm: 'mag'});
+  pos(title, 0, (1 - eo(P(t, 3.3, .8))) * 30); op(title, P(t, 3.3, .8)); op(tag1, P(t, 4.1, .6));
+
+  // cảnh 2
+  const a2 = vis(t, 4.9, 15.9, .5); op(s2, a2 * (t > 15.4 ? 1 - P(t, 15.4, .6) : 1));
+  pos(win, 640, lerp(390, 360, eo(P(t, 5, .7))), lerp(.9, 1, eo(P(t, 5, .7))));
+  chips.forEach((c, i) => { const k = eb(P(t, c.at, .45)); pos(c.c, c.x, c.y, k); op(c.c, P(t, c.at, .2)); const on = (t > 6.4 + i * 1.6 && t < 8 + i * 1.6) ? 1 : 0; c.c.firstChild.setAttribute('fill', on ? C.p : C.pl); c.c.lastChild.setAttribute('fill', on ? '#fff' : C.pd); });
+  const tp = [P(t, 6.8, 1.7), P(t, 8.8, 1.1), P(t, 11.4, 1.8)]; lines.forEach((l, i) => l.textContent = TXT[i].slice(0, Math.floor(TXT[i].length * tp[i])));
+  pos(ocr, 240, 125, eb(P(t, 11.2, .5))); op(ocr, P(t, 11.2, .2));
+  files.forEach(f => { const k = P(t, f.at, 1.1); pos(f.g, lerp(f.x, 880, eio(k)), lerp(600, 450, eio(k)), 1 - .5 * k); op(f.g, P(t, f.at, .2) * (1 - P(t, f.at + .9, .3))); });
+  op(btn, P(t, 12.6, .2));
+  m2.set({x: 110, y: 520, s: .5, t, look: [.9, -.2], mood: 'smile'}); op(m2.g, vis(t, 5.6, 15.4, .5));
+  // chuột bấm nút
+  op(cur, P(t, 13.6, .3) * (1 - P(t, 16, .3))); const ck = eio(P(t, 14, 1)); pos(cur, lerp(1120, 975, ck), lerp(660, 566, ck), 1);
+  btn.setAttribute('transform', `translate(330 201) scale(${eb(P(t, 12.6, .5)) * (t > 15 && t < 15.3 ? .93 : 1)})`);
+
+  // cảnh 3
+  const a3 = vis(t, 15.7, 25.2, .5); op(s3, a3); pos(gauge, 640, lerp(480, 430, eo(P(t, 15.9, .6))), eb(P(t, 15.9, .6)));
+  const ang = t < 17.2 ? -90 : -90 + 152 * eio(P(t, 17.2, 1.8)) + (t > 19 && t < 20.2 ? Math.sin((t - 19) * 14) * 5 * (1 - P(t, 19, 1.2)) : 0);
+  needle.setAttribute('transform', `rotate(${ang})`);
+  [[p3a, 520, 19.3], [p3b, 720, 20.1], [p3c, 960, 20.9]].forEach(([p, x, at]) => { pos(p, x, 545, eb(P(t, at, .5))); op(p, P(t, at, .2) * (p === p3c ? .92 : 1)); });
+  m3.set({x: 1130, y: 450, s: .5, t, look: [-.9, 0], mood: t > 19 ? 'o' : 'smile', flip: 1}); op(m3.g, vis(t, 16.5, 25, .5));
+
+  // cảnh 4
+  const a4 = vis(t, 24.9, 35.2, .5); op(s4, a4); pos(card, 640, lerp(380, 330, eo(P(t, 25, .6))));
+  const T4 = [[25.8, 26.9], [27.3, 28.4], [28.9, 30], [30.5, 31.6]];
+  hl.forEach((h, i) => { const k = i >= 2 ? eo(P(t, T4[i][0] + .2, .7)) : 0; h.setAttribute('width', 860 * k); h.setAttribute('opacity', k); });
+  tags.forEach(g => { pos(g.g, 440, g.y - 7, eb(P(t, g.at, .5))); op(g.g, P(t, g.at, .2)); });
+  let ly = 0, lx = 0; const idx = T4.findIndex(([a, b]) => t < b + .4); const li = idx < 0 ? 3 : idx; const kk = P(t, T4[li][0], T4[li][1] - T4[li][0]);
+  lx = lerp(-440, 40, eio(kk)); ly = ys[li];
+  pos(lp, 640 + lx, 330 + ly - 8, 1); op(lp, P(t, 25.4, .3) * (1 - P(t, 32.2, .5)));
+  m4.set({x: 1160, y: 590, s: .35, t, look: [-.9, -.2], mood: 'smile'}); op(m4.g, 0);
+
+  // cảnh 5
+  const a5 = vis(t, 34.9, 42.2, .5); op(s5, a5);
+  rows.forEach(r => { const k = eb(P(t, r.at, .5)); pos(r.g, 640, 330, 1); op(r.g, P(t, r.at, .25)); const dl = eio(P(t, r.at + .3, .8)); r.line.setAttribute('x2', -20 + 170 * dl); r.line.setAttribute('stroke-dashoffset', -t * 20); pos(r.ic, 210, r.y + 8, eb(P(t, r.at + .6, .5))); });
+  pos(banner, 640, 585, eb(P(t, 39.7, .6))); op(banner, P(t, 39.7, .2));
+
+  // cảnh 6
+  const a6 = vis(t, 41.9, 47.2, .5); op(s6, a6); pos(adv, 640, 330, eb(P(t, 42.2, .7)));
+  advL.forEach(l => { pos(l.g, 0, 0, 1); op(l.g, P(t, l.at, .4)); });
+  m6.set({x: 1100, y: 470, s: .55, t, look: [-.9, -.3], mood: 'smile', arm: 'mag'}); op(m6.g, vis(t, 42.5, 47, .5));
+
+  // cảnh 7
+  const a7 = vis(t, 46.9, 55.2, .5); op(s7, a7); pos(av, 640, 230, eb(P(t, 47.3, .6)));
+  feats.forEach((f, i) => { const k = eb(P(t, f.at, .6)); pos(f.g, 640 + f.x, 470 - (1 - k) * 0, k); op(f.g, P(t, f.at, .25)); });
+
+  // cảnh 8
+  const a8 = vis(t, 54.9, 60.6, .5); op(s8, a8); pos(ph8, 420, 380, eb(P(t, 55.1, .6)));
+  const fk = P(t, 56.1, .9), fy = lerp(-450, -50, eo(fk)) + (fk >= 1 ? 0 : 0) - Math.sin(clamp((t - 56.9) / .5) * Math.PI) * 18; pos(fall, 420, 380 + fy, 1 + (fk < 1 ? 0.25 : 0) * (1 - fk)); op(fall, P(t, 56.1, .2));
+  op(lab, P(t, 57.2, .4)); pos(lab, 0, -1, 1);
+  m8.set({x: 930, y: 392, s: .78, t, look: [-.5, 0], mood: 'smile', arm: 'wave'}); op(m8.g, vis(t, 55.3, 60.5, .5));
+  op(end1, P(t, 57.4, .5)); pos(end1, 0, (1 - eo(P(t, 57.4, .6))) * 20); op(end2, P(t, 57.8, .5)); pos(end2, 0, (1 - eo(P(t, 57.8, .6))) * 20); op(end3, P(t, 58.6, .5));
+};
+svg.appendChild(head); svg.appendChild(subBar);
+const q = new URLSearchParams(location.search); window.draw(q.has('t') ? +q.get('t') : 0);
+</script></body></html>

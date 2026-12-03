@@ -1,0 +1,9 @@
+body{font:14px/1.5 system-ui,sans-serif;margin:14px;color:#1d1e2c}body.popup{width:360px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:8px 0}
+textarea,input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cfd0dc;border-radius:8px;font:inherit}
+.hang{display:flex;gap:8px;margin:8px 0}
+button{padding:8px 14px;border:0;border-radius:8px;background:#4a5fd0;color:#fff;font:inherit;cursor:pointer}
+button.phu{background:#eeeef4;color:#1d1e2c}button:disabled{opacity:.6;cursor:wait}
+dt{font-weight:600;margin-top:8px}dd{margin:2px 0 0}
+.loi{color:#b3261e}.nho{color:#5a5b70;font-size:12px}
+.muc-cao{color:#b3261e;font-weight:700}.muc-vua{color:#a3690a;font-weight:700}.muc-thap{color:#0f6e56;font-weight:700}

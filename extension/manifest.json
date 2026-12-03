@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Kiểm tra tin giả",
+  "description": "Bôi đen văn bản hoặc nhấp phải vào liên kết để kiểm tra nhanh bằng hệ thống phát hiện tin giả và nội dung độc hại.",
+  "version": "0.1.0",
+  "permissions": ["contextMenus", "storage", "activeTab"],
+  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Kiểm tra tin giả", "default_popup": "popup.html" },
+  "options_page": "options.html"
+}

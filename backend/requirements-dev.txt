@@ -1,0 +1,6 @@
+# Thư viện kiểm thử và định dạng mã (không cần khi chạy hệ thống).
+-r requirements.txt
+
+pytest==9.2.0
+ruff==0.17.5
+httpx==0.28.1

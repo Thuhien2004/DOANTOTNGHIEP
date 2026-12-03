@@ -1,0 +1,5 @@
+# Tùy chọn: nhận dạng chữ trong ảnh và PDF bản quét (OCR). Cần cài thêm chương trình Tesseract
+# (Windows: choco install tesseract). Gói ngôn ngữ tiếng Việt đã có sẵn ở backend/tessdata.
+Pillow>=10.4
+pytesseract>=0.3.13
+pypdfium2>=5.0
