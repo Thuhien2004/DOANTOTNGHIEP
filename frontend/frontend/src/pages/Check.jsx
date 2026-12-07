@@ -116,7 +116,7 @@ export default function Check() {
           <input type="url" aria-label="Đường dẫn bài viết" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fetchUrl() } }} placeholder="https://..." style={{ flex: 1 }} />
           <Btn primary type="button" disabled={U.busy} onClick={fetchUrl}>{U.busy ? 'Đang lấy...' : 'Lấy bài viết'}</Btn>
         </div>
-        <ul className="chips" aria-label="Nền tảng hỗ trợ">{['Trang báo', 'YouTube', 'TikTok', 'X', 'Threads', 'Instagram', 'Zalo'].map((n) => <li key={n}>{n}</li>)}</ul>
+        <ul className="chips" aria-label="Nền tảng hỗ trợ">{['Trang báo', 'YouTube', 'X', 'Threads', 'Instagram'].map((n) => <li key={n}>{n}</li>)}</ul>
       </>}
       {tab === 'file' && <>
         <label className={`drop${I.busy ? ' busy' : ''}`}>

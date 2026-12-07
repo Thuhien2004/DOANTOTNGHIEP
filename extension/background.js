@@ -13,17 +13,17 @@ async function layGoc() {
   return goc || MAC_DINH
 }
 
-async function hienKetQua(trangThai) {
-  await chrome.storage.local.set({ ketQuaCuoi: trangThai })
-  await chrome.windows.create({ url: chrome.runtime.getURL('ketqua.html'), type: 'popup', width: 440, height: 620 })
-}
+const luuTrangThai = (trangThai) => chrome.storage.local.set({ ketQuaCuoi: trangThai })
 
 chrome.contextMenus.onClicked.addListener(async (info) => {
   const dauVao = info.menuItemId === MENU_VAN_BAN ? info.selectionText : info.linkUrl
+  // Mở cửa sổ ngay vì phân tích có thể mất hơn 10 giây
+  await luuTrangThai({ dang: true })
+  await chrome.windows.create({ url: chrome.runtime.getURL('ketqua.html'), type: 'popup', width: 440, height: 620 })
   try {
     const kq = await kiemTra(dauVao, await layGoc())
-    await hienKetQua({ ok: true, dong: tomTat(kq), tieuDe: kq.tieuDe, nguon: kq.nguon })
+    await luuTrangThai({ ok: true, dong: tomTat(kq), tieuDe: kq.tieuDe, nguon: kq.nguon })
   } catch (e) {
-    await hienKetQua({ ok: false, loi: e.message })
+    await luuTrangThai({ ok: false, loi: e.message })
   }
 })

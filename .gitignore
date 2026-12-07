@@ -9,9 +9,9 @@ __pycache__/
 .env
 
 # Dữ liệu và mô hình: không đưa lên Git (quy tắc R5)
-models/
-data/
-results/
+/models/
+/data/
+/results/
 *.safetensors
 *.pkl
 *.sqlite

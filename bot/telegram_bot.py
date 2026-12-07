@@ -19,6 +19,7 @@ import urllib.request
 log = logging.getLogger("tingia.bot")
 GIOI_HAN_TELEGRAM = 4096
 TOI_THIEU_KY_TU = 15
+SO_LAN_GUI = 5
 MUC = {"LOW": "Thấp", "MEDIUM": "Trung bình", "HIGH": "Cao"}
 BIEU_TUONG = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🔴"}
 LOAI = {"FAKE_NEWS": "Tin giả", "TOXIC": "Nội dung độc hại", "BOTH": "Tin giả và nội dung độc hại", "NONE": "Không phát hiện"}
@@ -160,7 +161,16 @@ class Telegram:
         tham_so = {"chat_id": chat_id, "text": noi_dung, "disable_web_page_preview": True}
         if tra_loi:
             tham_so["reply_to_message_id"] = tra_loi
-        self.goi("sendMessage", tham_so, timeout=30)
+        for lan in range(1, SO_LAN_GUI + 1):
+            try:
+                self.goi("sendMessage", tham_so, timeout=30)
+                return
+            except urllib.error.HTTPError:  # Telegram đã nhận và từ chối: gửi lại cũng vô ích
+                raise
+            except OSError:  # đường truyền bị ngắt giữa chừng
+                if lan == SO_LAN_GUI:
+                    raise
+                time.sleep(lan)
 
 
 def vong_lap(tg, api: MayChu, mot_lan: bool = False) -> None:
@@ -168,8 +178,8 @@ def vong_lap(tg, api: MayChu, mot_lan: bool = False) -> None:
     while True:
         try:
             cap_nhat = tg.lay_cap_nhat(offset)
-        except (urllib.error.URLError, OSError, ValueError):
-            log.warning("Không lấy được cập nhật từ Telegram, thử lại sau 5 giây")
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            log.warning("Không lấy được cập nhật từ Telegram (%s), thử lại sau 5 giây", e)
             time.sleep(0 if mot_lan else 5)
             if mot_lan:
                 return
